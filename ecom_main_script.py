@@ -1,5 +1,5 @@
 def place_order(inv):
-    username = input("\nYou are placing an order. What's your name? ")
+    username = get_username()
     print(f"\nWelcome {username}! Here is the selection of products here at Apple:")
     while True:
         print("\n")
@@ -75,6 +75,9 @@ Final Price: ${user_prod['price'] * user_units}
                 else:
                     print("\nPlease enter either y or n")
 
+def get_username():
+    username = input("What's your name?")
+    return username
 
 def show_inventory(inv):
     for prod_id, prod_specs in inv.items():
