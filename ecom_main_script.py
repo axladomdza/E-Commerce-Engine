@@ -4,8 +4,7 @@ def place_order(inv):
     while True:
         print("\n")
 
-        for prod_id, prod_specs in inv.items():
-            print(f"{prod_id}. {prod_specs['model']}")
+        show_inventory(inv)
 
         order_num_input = input('Which product would you like to order? (Input the product number) (e to exit):  ')
 
@@ -76,12 +75,12 @@ Final Price: ${user_prod['price'] * user_units}
                     print("\nPlease enter either y or n")
 
 def get_username():
-    username = input("What's your name?")
+    username = input("What's your name? ")
     return username
 
 def show_inventory(inv):
     for prod_id, prod_specs in inv.items():
-        print(f"\n{prod_specs["model"]} --- Storage: {prod_specs["storage"]} --- Price: ${prod_specs["price"]} --- Units left: {prod_specs["stock"]}\n")
+        print(f"\n {prod_id}. {prod_specs["model"]} --- Storage: {prod_specs["storage"]} --- Price: ${prod_specs["price"]} --- Units left: {prod_specs["stock"]}\n")
 
 
 def main():
