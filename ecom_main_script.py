@@ -1,7 +1,10 @@
+from operator import add
+
+
 def place_order(inv):
     username = get_username()
     print(f"\nWelcome {username}! Here is the selection of products here at Apple:")
-    while True:
+    while True:# PRODUCT SELECTION LOOP
         print("\n")
 
         show_inventory(inv)
@@ -10,16 +13,12 @@ def place_order(inv):
 
         if order_num_input == ("e"):    # Exiting "place_order" func
             return None, None
-
-
         # User input error checking
         try:
             order_num = int(order_num_input)
         except ValueError:
             print("\nPlease select a number or 'e' to exit")
             continue
-
-
         # Exception Handling
         if order_num in inv:
             print("\nProduct found.")
@@ -27,52 +26,89 @@ def place_order(inv):
             print("\nPlease input a number from the list of products.")
             continue
 
-        current_inv = inv[order_num]
-        user_prod = current_inv.copy()
-
-        while True:
-            # User orders amount of units and sees stock price
-            user_units_input = input(f"\nHow many units would you like to buy? There are {user_prod["stock"]} units in stock. (Enter a number): ")
-            try:
-                user_units = int(user_units_input)
-            except ValueError:
-                print("Please select a number.")
-                continue
-
-            if user_units <= 0:
-                print("Please select a valid number of units.")
-                continue
-
-            if user_prod["stock"] - user_units <= 0:
-                print("\n We do not have enough stock. Please select a number of units that we currently have.")
-                continue
-
-
+        # User selects quantity
+        user_units, user_prod = select_quantity(inv, order_num)
 
             # Describing user's choice
-            print(f"""\nYou chose the {user_prod['model']}.
+        print(f"""\nYou chose the {user_prod['model']}.
 \nStorage: {user_prod['storage']}
 Price: ${user_prod['price']}
 Units: {user_units}
 Final Price: ${user_prod['price'] * user_units}
     """)
-            if user_prod['stock'] < 100:
+        if user_prod['stock'] < 100:
                 print(f"Hurry, only {user_prod['stock']} left in stock!")
 
 
         # User places order & handoff to main func
-            while True:
+            while True:# STOCK UPDATE LOOP
                 order_yn = input("Would you like to order this item? (y/n): ")
                 if order_yn == "y":
+                    # Checking stock via function
+                    result = manage_stock(2, user_units, sel_prod)
+
+                    #Getting results back from function
+                    if result == "Error":
+                        print("Please enter a different amount of units.")
+                        break
+
+
                     print(f"\nOrder for {user_prod["model"]} placed. Thank you {username}!")
                     user_order = (username, user_prod, user_units, ({user_prod['price'] * user_units}))
-                    current_inv['stock'] = current_inv['stock'] - user_units
+
                     return user_order, username
                 if order_yn == "n":
                     break
 
                 else:
                     print("\nPlease enter either y or n")
+
+def manage_stock(action_num, quantity, product):
+    if quantity < 0:
+        print("Order quantities cannot be 0")
+        result = "Error"
+        return result
+
+    # Action 1 equals add, action 2 equals subtract
+    if action_num == 1: # The adding function
+        product["stock"] = product["stock"] + quantity
+        return
+
+    if action_num == 2: # The subtraction function
+        # Error checking quantity
+        if product["stock"] < quantity:
+            print("Quantitiy is greater than existing stock")
+            result = "Error"
+            return result
+
+        product["stock"] = product["stock"] - quantity
+        return
+
+# WORK ON THIS NEXT
+def confirm_order():
+
+def select_quantity(inventory, order_num):
+    sel_prod = inventory[order_num]
+    user_prod = sel_prod.copy()
+
+    while True:
+        # User orders amount of units and sees stock price
+        user_units_input = input(f"\nHow many units would you like to buy? There are {user_prod["stock"]} units in stock. (Enter a number): ")
+        try:
+            user_units = int(user_units_input)
+        except ValueError:
+            print("Please select a number.")
+            continue
+
+        if user_units > user_prod["stock"]:
+            print("You have ordered above the current quantity. Please order within the available quantity")
+            continue
+        if user_units <= 0:
+            print("Quantities cannot be equal to or less than 0. Please order within the available quantity.")
+            continue
+
+
+        return user_units, user_prod
 
 def get_username():
     username = input("What's your name? ")
