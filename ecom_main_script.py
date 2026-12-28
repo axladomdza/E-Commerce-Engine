@@ -27,40 +27,18 @@ def place_order(inv):
             continue
 
         # User selects quantity
-        user_units, user_prod = select_quantity(inv, order_num)
+    sel_prod, user_units, user_prod = select_quantity(inv, order_num)
 
-            # Describing user's choice
-        print(f"""\nYou chose the {user_prod['model']}.
-\nStorage: {user_prod['storage']}
-Price: ${user_prod['price']}
-Units: {user_units}
-Final Price: ${user_prod['price'] * user_units}
-    """)
-        if user_prod['stock'] < 100:
-                print(f"Hurry, only {user_prod['stock']} left in stock!")
+        # Get first 3 vars from sub func, and username from function
+    user_order, username = confirm_order(sel_prod, user_prod, user_units, username)
 
 
-        # User places order & handoff to main func
-            while True:# STOCK UPDATE LOOP
-                order_yn = input("Would you like to order this item? (y/n): ")
-                if order_yn == "y":
-                    # Checking stock via function
-                    result = manage_stock(2, user_units, sel_prod)
 
-                    #Getting results back from function
-                    if result == "Error":
-                        print("Please enter a different amount of units.")
-                        break
-
-
-                    print(f"\nOrder for {user_prod["model"]} placed. Thank you {username}!")
-                    user_order = (username, user_prod, user_units, ({user_prod['price'] * user_units}))
-
-                    return user_order, username
-                if order_yn == "n":
+        # Describing user's choice
+        if order_yn == "n":
                     break
 
-                else:
+        else:
                     print("\nPlease enter either y or n")
 
 def manage_stock(action_num, quantity, product):
@@ -85,7 +63,34 @@ def manage_stock(action_num, quantity, product):
         return
 
 # WORK ON THIS NEXT
-def confirm_order():
+def confirm_order(sel_prod, user_prod, user_units, username):
+    print(f"""\nYou chose the {user_prod['model']}.
+\nStorage: {user_prod['storage']}
+Price: ${user_prod['price']}
+Units: {user_units}
+Final Price: ${user_prod['price'] * user_units}
+""")
+
+    if user_prod['stock'] < 100:
+            print(f"Hurry, only {user_prod['stock']} left in stock!")
+
+    while True:# STOCK UPDATE LOOP
+        order_yn = input("Would you like to order this item? (y/n): ")
+        if order_yn == "y":
+            # Checking stock via function
+            result = manage_stock(2, user_units, sel_prod)
+
+            #Getting results back from function
+            if result == "Error":
+                print("Please enter a different amount of units.")
+                break
+
+            print(f"\nOrder for {user_prod["model"]} placed. Thank you {username}!")
+            user_order = (username, user_prod, user_units, ({user_prod['price'] * user_units}))
+
+            return user_order, username
+
+
 
 def select_quantity(inventory, order_num):
     sel_prod = inventory[order_num]
@@ -108,7 +113,7 @@ def select_quantity(inventory, order_num):
             continue
 
 
-        return user_units, user_prod
+        return sel_prod, user_prod, user_units
 
 def get_username():
     username = input("What's your name? ")
