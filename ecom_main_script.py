@@ -66,8 +66,8 @@ Final Price: ${user_prod['price'] * user_units}
 def select_product(inv, username):
     print(f"\nWelcome {username}! Here is the selection of products here at Apple:")
     print("\n")
-
     show_inventory(inv)
+
     while True:# PRODUCT SELECTION LOOP
         order_num_input = input('\nWhich product would you like to order? (Input the product number) (e to exit):  ')
 
@@ -173,7 +173,12 @@ Please input the number associated with your choice (e to exit): """)
                     continue
 
                 if customer_dir == 1:
-                    user_order, username = place_order(inventory)
+                    placeorder_results = place_order(inventory) # Unpacking one variable in the case that the function returns None
+                    if placeorder_results == None:
+                        continue                    # Booting user up a level if e pressed
+
+                    user_order, username = placeorder_results   # Unpacking that one variable in the case function returned values
+
                     if user_order is not None:
                         order_queue.append(user_order)
                         customers.add(username)
