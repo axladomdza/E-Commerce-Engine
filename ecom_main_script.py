@@ -4,16 +4,24 @@ from operator import add
 def place_order(inv):
     username = get_username()
 
-    order_num = select_product(inv, username)
-    if order_num == None:       # User wants to exit (pressed e)
-        print("returning to main menu")
-        return
+    while True:
+        # User selects product
+        order_num = select_product(inv, username)
+        if order_num == None:
+            print("returning to main menu")
+            return None # (Work on this) Parent function receives None in place of two values.
 
-    # User selects quantity
-    sel_prod, user_units, user_prod = select_quantity(inv, order_num)
+        # User selects quantity
+        selection = select_quantity(inv, order_num)
+        if selection == None:
+            continue    # Return to start of loop if user exits func
+        sel_prod, user_prod, user_units = selection # Unpacks returned variable because following funcs need those values
 
-    user_order = confirm_order(sel_prod, user_prod, user_units, username)
-    return user_order
+        # User confirms order
+        user_order = confirm_order(sel_prod, user_prod, user_units, username)
+        if user_order == None:
+            continue    # Return to start of loop is user exits func
+        return user_order, username
 
 
 
@@ -51,19 +59,17 @@ Final Price: ${user_prod['price'] * user_units}
             return None
 
         else:
-            print("\nPlease enter either y or n")
+            print("Please enter either y or n\n")
             continue
 
 
-
 def select_product(inv, username):
+    print(f"\nWelcome {username}! Here is the selection of products here at Apple:")
+    print("\n")
+
+    show_inventory(inv)
     while True:# PRODUCT SELECTION LOOP
-        print(f"\nWelcome {username}! Here is the selection of products here at Apple:")
-        print("\n")
-
-        show_inventory(inv)
-
-        order_num_input = input('Which product would you like to order? (Input the product number) (e to exit):  ')
+        order_num_input = input('\nWhich product would you like to order? (Input the product number) (e to exit):  ')
 
         if order_num_input == ("e"):    # Exiting "place_order" func
             return None
@@ -72,7 +78,7 @@ def select_product(inv, username):
         try:
             order_num = int(order_num_input)
         except ValueError:
-            print("\nPlease select a product number or 'e' to exit")
+            print("\nPlease select a product number or 'e' to exit.")
             continue
 
         # Exception Handling
@@ -88,19 +94,21 @@ def select_quantity(inventory, order_num):
     user_prod = sel_prod.copy()
 
     while True:
-        # User orders amount of units and sees stock price
-        user_units_input = input(f"\nHow many units would you like to buy? There are {user_prod["stock"]} units in stock. (Enter a number): ")
+        user_units_input = input(f"\nHow many units would you like to buy? There are {user_prod["stock"]} units in stock. (Enter a number, e to exit): ")
+        if user_units_input == "e":
+            return None
+
         try:
             user_units = int(user_units_input)
         except ValueError:
-            print("Please select a number.")
+            print("Please select a number (or e to exit).")
             continue
 
         if user_units > user_prod["stock"]:
-            print("You have ordered above the current quantity. Please order within the available quantity")
+            print("\nYou have ordered above the current quantity. Please order within the available quantity.")
             continue
         if user_units <= 0:
-            print("Quantities cannot be equal to or less than 0. Please order within the available quantity.")
+            print("\nQuantities cannot be equal to or less than 0. Please order within the available quantity.")
             continue
 
 
