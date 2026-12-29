@@ -3,66 +3,30 @@ from operator import add
 
 def place_order(inv):
     username = get_username()
-    print(f"\nWelcome {username}! Here is the selection of products here at Apple:")
-    while True:# PRODUCT SELECTION LOOP
-        print("\n")
 
-        show_inventory(inv)
+    order_num = select_product(inv, username)
+    if order_num == None:       # User wants to exit (pressed e)
+        print("returning to main menu")
+        return
 
-        order_num_input = input('Which product would you like to order? (Input the product number) (e to exit):  ')
-
-        if order_num_input == ("e"):    # Exiting "place_order" func
-            return None, None
-        # User input error checking
-        try:
-            order_num = int(order_num_input)
-        except ValueError:
-            print("\nPlease select a number or 'e' to exit")
-            continue
-        # Exception Handling
-        if order_num in inv:
-            print("\nProduct found.")
-        else:
-            print("\nPlease input a number from the list of products.")
-            continue
-
-        # User selects quantity
+    # User selects quantity
     sel_prod, user_units, user_prod = select_quantity(inv, order_num)
 
-        # Get first 3 vars from sub func, and username from function
-    user_order, username = confirm_order(sel_prod, user_prod, user_units, username)
+    user_order = confirm_order(sel_prod, user_prod, user_units, username)
+    return user_order
 
 
-
-        # Describing user's choice
-        if order_yn == "n":
-                    break
-
-        else:
-                    print("\nPlease enter either y or n")
 
 def manage_stock(action_num, quantity, product):
-    if quantity < 0:
-        print("Order quantities cannot be 0")
-        result = "Error"
-        return result
-
     # Action 1 equals add, action 2 equals subtract
-    if action_num == 1: # The adding function
+    if action_num == 1: # The adding statement
         product["stock"] = product["stock"] + quantity
         return
 
-    if action_num == 2: # The subtraction function
-        # Error checking quantity
-        if product["stock"] < quantity:
-            print("Quantitiy is greater than existing stock")
-            result = "Error"
-            return result
-
+    if action_num == 2: # The subtraction statement
         product["stock"] = product["stock"] - quantity
         return
 
-# WORK ON THIS NEXT
 def confirm_order(sel_prod, user_prod, user_units, username):
     print(f"""\nYou chose the {user_prod['model']}.
 \nStorage: {user_prod['storage']}
@@ -78,19 +42,46 @@ Final Price: ${user_prod['price'] * user_units}
         order_yn = input("Would you like to order this item? (y/n): ")
         if order_yn == "y":
             # Checking stock via function
-            result = manage_stock(2, user_units, sel_prod)
-
-            #Getting results back from function
-            if result == "Error":
-                print("Please enter a different amount of units.")
-                break
-
+            manage_stock(2, user_units, sel_prod)
             print(f"\nOrder for {user_prod["model"]} placed. Thank you {username}!")
             user_order = (username, user_prod, user_units, ({user_prod['price'] * user_units}))
+            return user_order
 
-            return user_order, username
+        if order_yn == "n":
+            return None
+
+        else:
+            print("\nPlease enter either y or n")
+            continue
 
 
+
+def select_product(inv, username):
+    while True:# PRODUCT SELECTION LOOP
+        print(f"\nWelcome {username}! Here is the selection of products here at Apple:")
+        print("\n")
+
+        show_inventory(inv)
+
+        order_num_input = input('Which product would you like to order? (Input the product number) (e to exit):  ')
+
+        if order_num_input == ("e"):    # Exiting "place_order" func
+            return None
+
+        # User input error checking
+        try:
+            order_num = int(order_num_input)
+        except ValueError:
+            print("\nPlease select a product number or 'e' to exit")
+            continue
+
+        # Exception Handling
+        if order_num in inv:
+            print("\nProduct found.")
+            return order_num
+        else:
+            print("\nPlease input a number from the list of products.")
+            continue
 
 def select_quantity(inventory, order_num):
     sel_prod = inventory[order_num]
@@ -178,6 +169,7 @@ Please input the number associated with your choice (e to exit): """)
                     if user_order is not None:
                         order_queue.append(user_order)
                         customers.add(username)
+
 
                 elif customer_dir == 2:
                     show_inventory(inventory)
