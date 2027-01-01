@@ -1,28 +1,23 @@
 from operator import add
 
-
 def place_order(inv):
     username = get_username()
 
     while True:
-        # User selects product
         order_num = select_product(inv, username)
         if order_num == None:
             print("returning to main menu")
-            return None # (Work on this) Parent function receives None in place of two values.
+            return None
 
-        # User selects quantity
         selection = select_quantity(inv, order_num)
         if selection == None:
-            continue    # Return to start of loop if user exits func
-        sel_prod, user_prod, user_units = selection # Unpacks returned variable because following funcs need those values
+            continue    # Return to start of loop if user exits func/enters e
+        sel_prod, user_prod, user_units = selection     # Unpacks returned var into two vars the case that the value returned is not None, then
 
-        # User confirms order
         user_order = confirm_order(sel_prod, user_prod, user_units, username)
         if user_order == None:
             continue    # Return to start of loop is user exits func
         return user_order, username
-
 
 
 def manage_stock(action_num, quantity, product):
@@ -61,7 +56,6 @@ Final Price: ${user_prod['price'] * user_units}
         else:
             print("Please enter either y or n\n")
             continue
-
 
 def select_product(inv, username):
     print(f"\nWelcome {username}! Here is the selection of products here at Apple:")
@@ -124,7 +118,6 @@ def show_inventory(inv):
 
 
 def main():
-    # Dictionary of models in inventory.
     inventory = {
         1: {'model': "Iphone 15 Pro Max", 'storage': "512GB", "price": 600, "stock": 550},
         2: {'model': "Iphone 16", "storage" : "128GB", "price": 700, "stock": 260},
@@ -154,7 +147,7 @@ Please input the number associated with your choice (q to quit): """)
             continue
 
 
-        if user_1st_dir == 1:   # Now in the user section
+        if user_1st_dir == 1:
             while True:
                 print("- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -")
                 customer_dir_input = input("""\nWelcome to the Apple Store, would you like to:
@@ -173,11 +166,11 @@ Please input the number associated with your choice (e to exit): """)
                     continue
 
                 if customer_dir == 1:
-                    placeorder_results = place_order(inventory) # Unpacking one variable in the case that the function returns None
+                    placeorder_results = place_order(inventory) # place_order returns None when the customer cancels, otherwise it returns the user_order and the username
                     if placeorder_results == None:
-                        continue                    # Booting user up a level if e pressed
+                        continue                    # Return to customer menu if the order was canceled.
 
-                    user_order, username = placeorder_results   # Unpacking that one variable in the case function returned values
+                    user_order, username = placeorder_results
 
                     if user_order is not None:
                         order_queue.append(user_order)
